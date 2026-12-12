@@ -1,340 +1,144 @@
-# Spoon-Crm
- A full-stack CRM application with secure authentication, role-based access, department and task management, and productivity dashboards. Built using React, TypeScript, Node.js, Express, Prisma, and PostgreSQL.
+# Spoon CRM
 
+A full-stack CRM application for organizations that need role-aware management
+of companies, departments, employees, projects, and tasks.
 
+## Problem
 
-A modern, enterprise-grade CRM (Customer Relationship Management) platform built with the MERN ecosystem, Prisma ORM, and PostgreSQL, designed to help organizations efficiently manage employees, departments, projects, and team productivity.
+Small organizations often need a central system to separate company data,
+assign roles, organize employees and departments, and track project work.
+Spoon CRM provides a REST API and React interface around those workflows.
 
-Table of Contents
-Overview
-Features
-Tech Stack
-Project Architecture
-Folder Structure
-Database Design
-Authentication & Authorization
-Backend Modules
-Frontend Modules
-API Structure
-Installation
-Environment Variables
-Running the Project
-Current Progress
-Upcoming Features
-Future Enhancements
-Screenshots
-Contributors
-License
-Overview
+## Implemented Features
 
-CRM Project is a full-stack enterprise application inspired by modern SaaS products such as ClickUp, Monday.com, Linear, and Notion.
+- User registration and login
+- Password hashing and JWT authentication
+- Protected routes
+- Role-based access control
+- Company-specific data isolation
+- Department and department-member management
+- Employee and project management
+- Tasks and task history
+- Dashboard API endpoints
 
-The goal of this project is to provide organizations with a centralized platform for managing:
+Dashboard and productivity analytics should be described as implemented only
+after verification in the running UI.
 
-Employees
-Departments
-Projects
-Tasks
-Productivity
-Team Analytics
+## Architecture
 
-The project follows clean architecture principles with a scalable backend and a reusable React component architecture.
+```mermaid
+flowchart LR
+  Browser[React + TypeScript] --> Router[Express Routes]
+  Router --> Middleware[Auth and role middleware]
+  Middleware --> Controller[Controllers]
+  Controller --> Service[Services]
+  Service --> Prisma[Prisma ORM]
+  Prisma --> PostgreSQL[(PostgreSQL)]
+```
 
-Features
-Authentication
-User Registration
-User Login
-Secure Password Hashing (bcrypt)
-JWT Authentication
-Protected Routes
-Role-Based Access Control
-Company Isolation (Multi-Tenant)
-Company Management
-Register Company
-Company-specific Data Isolation
-Every employee belongs to a single company
-Department Management
-Create Department
-Get All Departments
-Get Department By ID
-Update Department
-Delete Department
-Employee Management
-Create Employee
-Get All Employees
-Get Employee Details
-Update Employee
-Delete Employee
-Department Assignment
-Manager Assignment
-Password Encryption
-Transaction-based Database Operations
-Dashboard
+The backend is organized into routes, middleware, controllers, services,
+validation modules, configuration, utilities, and a Prisma schema.
 
-(Currently under development)
+## Technology Stack
 
-Productivity Analytics
-Employee Statistics
-Department Statistics
-Charts
-Team Performance
-Quick Insights
-Upcoming Features
-Project Management
-Task Management
-Team Collaboration
-Notifications
-Reports
-Calendar
-Attendance
-AI Insights
-Tech Stack
-Frontend
-React
-TypeScript
-Vite
-Tailwind CSS
-React Router
-Recharts
-Backend
-Node.js
-Express.js
-Prisma ORM
-PostgreSQL (Supabase)
-JWT
-bcrypt
-Zod
-Development Tools
-Git
-GitHub
-Postman
-VS Code
-Prisma Studio
-Project Architecture
+- Frontend: React, TypeScript, Vite, Tailwind CSS, React Router
+- Backend: Node.js, Express.js
+- Database: PostgreSQL
+- ORM: Prisma
+- Security: bcrypt, JWT, Zod validation
 
-The backend follows a layered architecture.
+## Directory Structure
 
-Client
-   │
-   ▼
-Routes
-   │
-   ▼
-Controllers
-   │
-   ▼
-Services
-   │
-   ▼
-Prisma ORM
-   │
-   ▼
-PostgreSQL
-Responsibilities
-Routes
-API endpoints
-Middleware
-Controllers
-Receive Request
-Validate Input
-Call Service
-Return Response
-Services
-
-Contains all business logic.
-
-Examples:
-
-Employee creation
-Department assignment
-Database transactions
-Validation
-Permission checks
-Prisma
-
-Responsible for database communication.
-
-Frontend Architecture
-Dashboard Layout
-      │
-      ├── Sidebar
-      ├── Navbar
-      └── Outlet
-               │
-               ├── Dashboard
-               ├── Departments
-               ├── Employees
-               ├── Projects
-               └── Tasks
-
-The frontend uses reusable React components to minimize duplication and improve maintainability.
-
-Folder Structure
+```text
 backend/
-│
-├── prisma/
-│
-├── src/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── routes/
-│   ├── services/
-│   ├── validation/
-│   ├── utils/
-│   └── app.js
-│
-└── server.js
+  prisma/
+  src/
+    config/
+    controllers/
+    middleware/
+    routes/
+    services/
+    validation/
+    utils/
+  server.js
+trellofrontend/
+  src/
+package.json
+```
 
+## Installation
 
-frontend/
-│
-├── src/
-│
-├── components/
-│     ├── dashboard/
-│     ├── layout/
-│     └── ui/
-│
-├── pages/
-│
-├── layouts/
-│
-├── routes/
-│
-├── assets/
-│
-├── App.tsx
-└── main.tsx
-Database Design
-Main Models
-Company
+Prerequisites:
 
-User
+- Node.js and npm
+- PostgreSQL
 
-Department
+```bash
+git clone https://github.com/NikhilJain2233/Spoon-Crm.git
+cd Spoon-Crm
+npm install
+cd backend
+npm install
+cp .env.example .env
+npx prisma generate
+npx prisma migrate dev
+cd ../trellofrontend
+npm install
+```
 
-DepartmentMember
+## Environment Variables
 
-Project
+Create `backend/.env` from `backend/.env.example`:
 
-ProjectMember
+```text
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
+JWT_SECRET=a-long-random-secret
+PORT=5000
+```
 
-Task
+Never commit real database credentials or JWT secrets.
 
-Notification
-Relationships
-Company
-   │
-   ├──────── Departments
-   │
-   ├──────── Employees
-   │
-   └──────── Projects
+## Run Locally
 
+```bash
+cd backend
+npm run dev
+```
 
-Employees
-        │
-        ▼
-DepartmentMember
-        ▲
-Departments
+In another terminal:
 
-Employee–Department follows a Many-to-Many relationship using the DepartmentMember junction table.
+```bash
+cd trellofrontend
+npm run dev
+```
 
-Authentication & Authorization
+## Database Schema
 
-Authentication uses JWT Tokens.
+The Prisma schema includes Company, User, Department, DepartmentMember,
+Project, ProjectMember, Task, TaskHistory, and Notification models.
 
-Workflow:
+## API Documentation
 
-Register
-     │
-     ▼
-Login
-     │
-     ▼
-JWT Generated
-     │
-     ▼
-Protected APIs
+The repository does not currently include a verified OpenAPI or Swagger
+specification. Route modules are present under `backend/src/routes`.
 
-Supported Roles:
+## Testing
 
-ADMIN
+Automated tests are not currently present. Add endpoint, authentication,
+authorization, validation, and database integration tests before relying on
+the project as a tested portfolio project.
 
-MANAGER
+## Known Limitations
 
-EMPLOYEE
+- No automated test suite is included.
+- Dashboard and productivity UI features should be treated as under development
+  until verified against the running application.
+- CI and deployment configuration should not be described as complete unless
+  it is present and passing.
 
-Role middleware ensures only authorized users can access sensitive endpoints.
+## Future Improvements
 
-API Structure
-Authentication
-POST /api/auth/register
-
-POST /api/auth/login
-Departments
-POST    /api/departments
-
-GET     /api/departments
-
-GET     /api/departments/:id
-
-PUT     /api/departments/:id
-
-DELETE  /api/departments/:id
-Employees
-POST    /api/employees
-
-GET     /api/employees
-
-GET     /api/employees/:id
-
-PUT     /api/employees/:id
-
-DELETE  /api/employees/:id
-Database Transactions
-
-Complex operations use Prisma transactions.
-
-Example:
-
-Create Employee
-
-↓
-
-Create User
-
-↓
-
-Assign Department
-
-↓
-
-Commit Transaction
-
-If any step fails, the transaction is rolled back to maintain data consistency.
-
-Validation
-
-All incoming requests are validated using Zod.
-
-Example validations include:
-
-Email format
-Password length
-Required fields
-Enum validation
-Optional updates
-Security
-
-Implemented security measures include:
-
-Password hashing with bcrypt
-JWT authentication
-Company-level data isolation
-Role-based authorization
-Input validation
-Protected API routes
-ok 
+- Add API and database integration tests
+- Add OpenAPI documentation
+- Add a working seed and migration workflow
+- Add deployment health checks and structured logging
